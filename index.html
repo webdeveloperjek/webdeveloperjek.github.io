@@ -14,9 +14,39 @@
 <link rel="icon" href="assets/img/favicon.png?v=2" type="image/png" sizes="32x32">
 <link id="site-favicon" rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=2" sizes="180x180">
-<link rel="stylesheet" href="assets/css/style.css?v=3">
+<script>
+(() => {
+  try {
+    const key = 'jySiteIntro';
+    if (sessionStorage.getItem(key) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    sessionStorage.setItem(key, '1');
+    const page = document.documentElement;
+    page.setAttribute('data-site-intro', '');
+    const onEnd = (event) => {
+      if (event.animationName === 'site-intro-reveal') finish();
+    };
+    const finish = () => {
+      page.removeAttribute('data-site-intro');
+      document.removeEventListener('animationend', onEnd);
+      clearTimeout(fallback);
+    };
+    document.addEventListener('animationend', onEnd);
+    const fallback = setTimeout(finish, 1800);
+  } catch {
+    // Let the site open normally when session storage is unavailable.
+  }
+})();
+</script>
+<link rel="stylesheet" href="assets/css/style.css?v=4">
 </head>
 <body>
+<div class="site-intro" hidden aria-hidden="true">
+  <div class="site-intro__logo">
+    <span class="site-intro__frame site-intro__frame--steady"></span>
+    <span class="site-intro__frame site-intro__frame--glitch"></span>
+    <span class="site-intro__frame site-intro__frame--bolt"></span>
+  </div>
+</div>
 <div class="mg" id="mg" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="warp" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.035" numOctaves="2" seed="4" result="n"/><feDisplacementMap id="wdm" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <a class="skip" href="#main">Skip to content</a>
