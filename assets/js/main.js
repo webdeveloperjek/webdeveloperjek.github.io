@@ -228,7 +228,7 @@ cpy.onclick=async()=>{const s=cpy.querySelector('span');try{await navigator.clip
 // ---------- skills tank: skills pour into a glass container; the water lifts them; filters pop the rest, "All" rains them back
 const BCV=document.getElementById('bc'),bx=BCV.getContext('2d'),TAU=Math.PI*2,G=.32,FILL=.9;
 const CN=['Front end & design','Back end & WordPress','Commerce & print','SEO & speed','Marketing & ops'],BCOL=CC.slice();
-let BW=0,BH=0,bb=[],bfocus=-1,bvis=false,brun=false,bptr=null,bhov=null,bnow=0,bl=0,bWL=.1,bDone=false,rip=[],drops=[],mic=[],pops=[];
+let BW=0,BH=0,bb=[],bfocus=-1,bvis=false,brun=false,bhov=null,bnow=0,bl=0,bWL=.1,bDone=false,rip=[],drops=[],mic=[],pops=[];
 bf.innerHTML='<button aria-pressed="true" data-c="-1">All</button>'+CN.map((n,i)=>`<button aria-pressed="false" data-c="${i}"><i style="--c:${BCOL[i]}"></i>${n}</button>`).join('');
 bsr.innerHTML=BUBBLES.map(([name,score,category])=>`<li>${name}, ${CN[category]}${score===null?'':`, proficiency ${score} percent`}</li>`).join('');
 bf.onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=+b.dataset.c;if(c===bfocus)return;bfocus=c;bf.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));bApply()};
@@ -236,6 +236,7 @@ function bApply(){let k=0;bb.forEach(a=>{const want=bfocus<0||a.c===bfocus;if(wa
 const bCenters=()=>{const top=BH*(1-FILL)+BH*.07,hh=BH-top-BH*.06;let c=BW<640?[[.3,.1],[.7,.3],[.3,.5],[.7,.68],[.35,.88]]:[[.17,.3],[.5,.18],[.83,.3],[.3,.78],[.7,.78]];if(bfocus>=0){c=c.slice();c[bfocus]=[.5,.5]}return c.map(([x,y])=>[x*BW,top+y*hh])};
 const surfY=(x,t)=>{let y=BH*(1-bWL);if(!RM)y+=Math.sin(x*.011+t*.0019)*4+Math.sin(x*.023-t*.0031)*2.5;for(const r of rip){const age=t-r.t,d=Math.abs(x-r.x);y+=r.a*Math.exp(-age*.0011-d*.011)*Math.sin(d*.055-age*.011)}return y};
 function bBuild(){
+selectBubble(null);
 const r=BCV.parentNode.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);BW=r.width;BH=r.height;BCV.width=BW*dpr;BCV.height=BH*dpr;bx.setTransform(dpr,0,0,dpr,0,0);
 const mob=BW<640,list=BUBBLES.filter(b=>!mob||b[3]),minR=mob?22:30,maxR=mob?37:54,ctr=bCenters(),settled=RM||bDone;if(settled){bDone=true;bWL=FILL}
 const base=list.map(b=>b[1]===null?(minR+maxR)/2:minR+(maxR-minR)*Math.max(0,(b[1]-84)/16)),tot=base.reduce((s,r)=>s+Math.PI*r*r,0),ks=Math.min(1,Math.sqrt(.32*BW*BH*(FILL-.04)/tot));
@@ -243,23 +244,75 @@ bb=list.map(([n,p,c],i)=>{const rr=base[i]*ks,fs=Math.max(8,Math.min(15,rr*.31))
 bx.font=`600 ${fs}px Barlow, sans-serif`;let lines=[n];
 if(bx.measureText(n).width>rr*1.7&&n.includes(' ')){const w=n.split(' ');let best=null;for(let k=1;k<w.length;k++){const a=w.slice(0,k).join(' '),b2=w.slice(k).join(' '),mw=Math.max(bx.measureText(a).width,bx.measureText(b2).width);if(!best||mw<best.m)best={m:mw,l:[a,b2]}}lines=best.l}
 const mw=Math.max(...lines.map(l=>bx.measureText(l).width)),f=mw>rr*1.75?fs*rr*1.75/mw:fs,cc=ctr[c];
-return{n,p,c,r:rr,f,lines,x:cc[0]+(rnd()-.5)*90,y:settled?cc[1]+(rnd()-.5)*90:-200,vx:0,vy:0,ph:rnd()*6.28,ap:settled?1:0,sp:i*55+rnd()*220,die:0,want,live:settled&&want,rip:0,s0:0,dm:.9,inw:settled}});
+return{n,p,c,r:rr,f,lines,x:cc[0]+(rnd()-.5)*90,y:settled?cc[1]+(rnd()-.5)*90:-200,vx:0,vy:0,ph:rnd()*6.28,ap:settled?1:0,sp:i*55+rnd()*220,die:0,want,live:settled&&want,bobTime:bnow,s0:0,dm:.9,inw:settled}});
 mic=Array.from({length:mob?18:36},()=>({x:rnd()*BW,y:BH*(.2+rnd()*.8),r:1.5+rnd()*3,v:.25+rnd()*.5,ph:rnd()*6.28}));
 if(settled)for(let k=0;k<320;k++)bStep(1,true)}
 function splash(a,sy){rip.push({x:a.x,t:bnow,a:Math.min(9,a.vy*1.6)});for(let i=0;i<7;i++)drops.push({x:a.x+(rnd()-.5)*a.r,y:sy,vx:(rnd()-.5)*3,vy:-(2+rnd()*4),l:1})}
 function bPop(a){a.live=false;if(RM)return;const ps=[];for(let i=0;i<11;i++){const an=i/11*TAU+rnd()*.5,sp=2+rnd()*3.5;ps.push({x:a.x,y:a.y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,r:1.5+rnd()*2.5})}
-pops.push({x:a.x,y:a.y,r:a.r,col:BCOL[a.c],l:1,ps});bb.forEach(b=>{if(!b.live)return;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,R=a.r*3.2;if(d<R){const f=(1-d/R)*3.2;b.vx+=dx/d*f;b.vy+=dy/d*f}})}
-function bStep(k,settle){const ctr=bCenters(),t=bnow,sy=BH*(1-bWL);
-bb.forEach(a=>{if(!a.live)return;const sub=Math.max(0,Math.min(1,(a.y+a.r-sy)/(2*a.r)));if(sub>.6)a.inw=true;a.vy+=G*(1-1.04*sub)*k;
-const cc=ctr[a.c];a.vx+=(cc[0]-a.x)*.0006*k*sub;a.vy+=(cc[1]-a.y)*.0006*k*sub;
-if(bptr){const dx=a.x-bptr.x,dy=a.y-bptr.y,d=Math.hypot(dx,dy)||1,R=a.r+80;if(d<R){const f=(1-d/R)*.9*k;a.vx+=dx/d*f;a.vy+=dy/d*f}}
-if(!settle&&a.s0<.05&&sub>=.05&&a.vy>1.5)splash(a,sy);a.s0=sub;a.dm=.985-(.085+(bDone?.07:0))*sub});
-// soft collisions: gentle position share plus a small spring, so crowded bubbles settle instead of vibrating
-for(let it=0;it<3;it++)for(let i=0;i<bb.length;i++){const a=bb[i];if(!a.live)continue;for(let j=i+1;j<bb.length;j++){const b=bb[j];if(!b.live)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,mm=a.r+b.r+3;if(d<mm){const o=mm-d,nx=dx/d,ny=dy/d;a.x-=nx*o*.2;a.y-=ny*o*.2;b.x+=nx*o*.2;b.y+=ny*o*.2;const vr=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vr<0){const j=vr*.5;a.vx+=nx*j;a.vy+=ny*j;b.vx-=nx*j;b.vy-=ny*j}}}}
-bb.forEach(a=>{if(!a.live)return;a.vx*=a.dm;a.vy*=a.dm;if(Math.abs(a.vx)<.045)a.vx=0;if(Math.abs(a.vy)<.045)a.vy=0;a.x+=a.vx*k;a.y+=a.vy*k;
-if(a.x<a.r+4){a.x=a.r+4;a.vx=0}else if(a.x>BW-a.r-4){a.x=BW-a.r-4;a.vx=0}
-if(a.y>BH-a.r-4){a.y=BH-a.r-4;a.vy=a.vy>3?-a.vy*.2:0}
-const ceil=a.inw?sy+a.r*.55:a.r+4;if(a.y<ceil){a.y=ceil;a.vy=Math.max(0,a.vy)}})}
+pops.push({x:a.x,y:a.y,r:a.r,col:BCOL[a.c],l:1,ps});bb.forEach(b=>{if(!b.live||b===bhov)return;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,R=a.r*3.2;if(d<R){const f=(1-d/R)*3.2;b.vx+=dx/d*f;b.vy+=dy/d*f}})}
+function bStep(k,settle){
+const ctr=bCenters(),sy=BH*(1-bWL);
+for(const a of bb){
+  if(!a.live||a===bhov)continue;
+  const sub=Math.max(0,Math.min(1,(a.y+a.r-sy)/(2*a.r)));
+  if(sub>.6)a.inw=true;
+  a.vy+=G*(1-1.04*sub)*k;
+  const cc=ctr[a.c];
+  a.vx+=(cc[0]-a.x)*.0006*k*sub;
+  a.vy+=(cc[1]-a.y)*.0006*k*sub;
+  if(!settle&&a.s0<.05&&sub>=.05&&a.vy>1.5)splash(a,sy);
+  a.s0=sub;
+  a.dm=.985-(.085+(bDone?.07:0))*sub;
+}
+
+// A paused bubble keeps its position while its neighbors move around it.
+for(let pass=0;pass<3;pass++){
+  for(let i=0;i<bb.length;i++){
+    const a=bb[i];
+    if(!a.live)continue;
+    for(let j=i+1;j<bb.length;j++){
+      const b=bb[j];
+      if(!b.live)continue;
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,overlap=a.r+b.r+3-d;
+      if(overlap<=0)continue;
+      const nx=dx/d,ny=dy/d,aShare=a===bhov?0:b===bhov?2:1,bShare=2-aShare;
+      a.x-=nx*overlap*.2*aShare;
+      a.y-=ny*overlap*.2*aShare;
+      b.x+=nx*overlap*.2*bShare;
+      b.y+=ny*overlap*.2*bShare;
+      const speed=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+      if(speed<0){
+        const impulse=speed*.5;
+        a.vx+=nx*impulse*aShare;
+        a.vy+=ny*impulse*aShare;
+        b.vx-=nx*impulse*bShare;
+        b.vy-=ny*impulse*bShare;
+      }
+    }
+  }
+}
+
+for(const a of bb){
+  if(!a.live||a===bhov)continue;
+  a.bobTime+=k*16.7;
+  a.vx*=a.dm;
+  a.vy*=a.dm;
+  if(Math.abs(a.vx)<.045)a.vx=0;
+  if(Math.abs(a.vy)<.045)a.vy=0;
+  a.x+=a.vx*k;
+  a.y+=a.vy*k;
+  if(a.x<a.r+4){a.x=a.r+4;a.vx=0}
+  else if(a.x>BW-a.r-4){a.x=BW-a.r-4;a.vx=0}
+  if(a.y>BH-a.r-4){a.y=BH-a.r-4;a.vy=a.vy>3?-a.vy*.2:0}
+  const ceiling=a.inw?sy+a.r*.55:a.r+4;
+  if(a.y<ceiling){a.y=ceiling;a.vy=Math.max(0,a.vy)}
+}
+}
+
+function bubbleCenter(a){
+  const bob=RM?0:2.6;
+  return [a.x+Math.sin(a.bobTime*.0012+a.ph)*bob,a.y+Math.cos(a.bobTime*.001+a.ph*1.3)*bob];
+}
 function bDraw(){bx.clearRect(0,0,BW,BH);const t=RM?0:bnow,pts=[];for(let x=0;x<=BW+8;x+=8)pts.push([x,surfY(x,bnow)]);const top=BH*(1-bWL);
 bx.save();bx.beginPath();bx.moveTo(0,BH);pts.forEach(p=>bx.lineTo(p[0],p[1]));bx.lineTo(BW,BH);bx.closePath();
 const wg=bx.createLinearGradient(0,top-10,0,BH);wg.addColorStop(0,hexA(BCOL[4],.32));wg.addColorStop(.5,hexA(BCOL[0],.17));wg.addColorStop(1,hexA(BCOL[0],.07));bx.fillStyle=wg;bx.fill();bx.clip();
@@ -271,7 +324,7 @@ bx.restore();
 bx.lineWidth=2;bx.strokeStyle=hexA(BCOL[4],.65);bx.beginPath();pts.forEach((p,i)=>i?bx.lineTo(p[0],p[1]):bx.moveTo(p[0],p[1]));bx.stroke();
 drops.forEach(d=>{bx.fillStyle=hexA(BCOL[4],d.l*.8);bx.beginPath();bx.arc(d.x,d.y,2.2,0,TAU);bx.fill()});
 // skill bubbles: thin iridescent soap-bubble rim, see-through body, glossy highlights, thin proficiency arc
-bb.forEach(a=>{if(!a.live)return;const bob=RM?0:2.6,ox=Math.sin(bnow*.0012+a.ph)*bob,oy=Math.cos(bnow*.001+a.ph*1.3)*bob,X=a.x+ox,Y=a.y+oy,hv=a===bhov,ap=Math.max(0,Math.min(1,a.ap)),sc=(hv?1.1:1)*(1+Math.sin(a.rip*Math.PI)*.12),R=a.r*sc,col=BCOL[a.c];
+bb.forEach(a=>{if(!a.live)return;const [X,Y]=bubbleCenter(a),hv=a===bhov,ap=Math.max(0,Math.min(1,a.ap)),sc=hv?1.1:1,R=a.r*sc,col=BCOL[a.c];
 if(hv){const g2=bx.createRadialGradient(X,Y,R*.6,X,Y,R*1.9);g2.addColorStop(0,hexA(col,.3));g2.addColorStop(1,hexA(col,0));bx.fillStyle=g2;bx.fillRect(X-R*2,Y-R*2,R*4,R*4)}
 const g=bx.createRadialGradient(X,Y,R*.15,X,Y,R);g.addColorStop(0,hexA(col,.012));g.addColorStop(.7,hexA(col,.05));g.addColorStop(.9,hexA(col,.2));g.addColorStop(1,hexA(col,.4));
 bx.fillStyle=g;bx.beginPath();bx.arc(X,Y,R,0,TAU);bx.fill();
@@ -281,31 +334,85 @@ if(a.p!==null){bx.lineCap='round';bx.lineWidth=2;bx.strokeStyle=hexA(col,.85);bx
 bx.strokeStyle='rgba(255,255,255,.16)';bx.lineWidth=3;bx.beginPath();bx.arc(X,Y,R-6,.3,1.15);bx.stroke();
 bx.fillStyle='rgba(255,255,255,.6)';bx.beginPath();bx.ellipse(X-R*.42,Y-R*.5,R*.26,R*.1,-.65,0,TAU);bx.fill();
 bx.fillStyle='rgba(255,255,255,.45)';bx.beginPath();bx.ellipse(X-R*.2,Y-R*.66,R*.07,R*.04,-.4,0,TAU);bx.fill();
-if(a.rip>0){bx.strokeStyle=hexA(col,a.rip*.6);bx.lineWidth=2;bx.beginPath();bx.arc(X,Y,R+(1-a.rip)*R*.9,0,TAU);bx.stroke()}
 bx.font=`600 ${a.f*sc}px Barlow, sans-serif`;bx.textAlign='center';bx.textBaseline='middle';bx.fillStyle=hexA(BCOL[2],.92);
 const lh=a.f*sc*1.12,y0=Y-(a.lines.length-1)*lh/2;a.lines.forEach((l,i)=>bx.fillText(l,X,y0+i*lh))});
 // pops
 pops.forEach(p=>{const tt=1-p.l;bx.strokeStyle=hexA(p.col,p.l*.8);bx.lineWidth=2*p.l+.5;bx.beginPath();bx.arc(p.x,p.y,p.r*(1+tt*1.1),0,TAU);bx.stroke();p.ps.forEach(q=>{bx.fillStyle=hexA(p.col,p.l*.9);bx.beginPath();bx.arc(q.x,q.y,Math.max(.1,q.r*p.l),0,TAU);bx.fill()})})}
-function tipPos(a){const x=Math.min(BW-btip.offsetWidth-8,Math.max(8,a.x+a.r+8)),y=Math.max(8,a.y-a.r);btip.style.transform=`translate(${x}px,${y}px)`}
-function tipShow(a){
-if(!a){btip.hidden=true;return}
-const level=a.p===null?'':a.p>=99?'Expert':a.p>=90?'Advanced':'Proficient';
-btip.innerHTML=`<b>${a.n}</b><span>${level?level+' · ':''}${CN[a.c]}</span>`;btip.hidden=false;tipPos(a)
+function tipPos(a){
+  const [cx,cy]=bubbleCenter(a);
+  const right=cx+a.r+8;
+  const left=cx-a.r-btip.offsetWidth-8;
+  const x=Math.max(8,Math.min(BW-btip.offsetWidth-8,right+btip.offsetWidth<=BW-8?right:left));
+  const y=Math.max(8,Math.min(BH-btip.offsetHeight-8,cy-a.r));
+  btip.style.transform='translate('+x+'px,'+y+'px)';
 }
-function bLoop(now){if(!bvis){brun=false;return}const dt=Math.min(2,(now-(bl||now))/16.7);bl=now;bnow+=dt*16.7;
+
+function selectBubble(bubble){
+  if(bubble===bhov)return;
+  bhov=bubble;
+  BCV.style.cursor=bubble?'pointer':'';
+  if(!bubble){btip.hidden=true;return}
+  bubble.vx=0;
+  bubble.vy=0;
+  const score=bubble.p;
+  const level=score===null?'':(score>=99?'Expert':score>=90?'Advanced':'Proficient')+' · '+score+'%';
+  btip.querySelector('b').textContent=bubble.n;
+  btip.querySelector('span').textContent=level;
+  btip.querySelector('span').hidden=!level;
+  btip.querySelector('small').textContent=CN[bubble.c];
+  btip.hidden=false;
+  tipPos(bubble);
+}
+function bLoop(now){if(!bvis){brun=false;selectBubble(null);return}const dt=Math.min(2,(now-(bl||now))/16.7);bl=now;bnow+=dt*16.7;
 bWL=RM||bDone?FILL:.1+(FILL-.1)*ez(cl((bnow-500)/3800));if(!bDone&&bnow>6500)bDone=true;
 const ctr=bCenters();
 bb.forEach(a=>{if(!a.live&&a.want&&bnow>=a.sp){a.live=true;const cc=ctr[a.c];if(RM){a.x=cc[0];a.y=cc[1];a.vy=0}else{a.x=Math.min(BW-a.r-4,Math.max(a.r+4,cc[0]+(rnd()-.5)*140));a.y=-a.r-6;a.vy=1+rnd()*2;a.vx=(rnd()-.5)*1.5}}
 if(a.live&&!a.want&&bnow>=a.die)bPop(a);
-if(a.live&&a.ap<1)a.ap=Math.min(1,a.ap+.02*dt);if(a.rip>0)a.rip=Math.max(0,a.rip-.04*dt)});
-if(bhov&&!bhov.live){bhov=null;btip.hidden=true}
+if(a.live&&a.ap<1)a.ap=Math.min(1,a.ap+.02*dt)});
+if(bhov&&(!bhov.live||!bhov.want))selectBubble(null);
 mic.forEach(m=>{m.y-=m.v*dt;m.x+=Math.sin(bnow*.002+m.ph)*.25;if(m.y<BH*(1-bWL)+6){m.y=BH+10;m.x=rnd()*BW}});
 drops.forEach(d=>{d.vy+=.22*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.l-=.018*dt});drops=drops.filter(d=>d.l>0);rip=rip.filter(r=>bnow-r.t<3200);
 pops.forEach(p=>{p.l-=.04*dt;p.ps.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=.12*dt;q.vx*=.97})});pops=pops.filter(p=>p.l>0);
-bStep(dt,false);bDraw();if(bhov)tipPos(bhov);requestAnimationFrame(bLoop)}
-const hit=e=>{const r=BCV.getBoundingClientRect();bptr={x:e.clientX-r.left,y:e.clientY-r.top};let h=null,bd=1e9;bb.forEach(a=>{if(!a.live)return;const d=Math.hypot(a.x-bptr.x,a.y-bptr.y);if(d<a.r*1.1&&d<bd){bd=d;h=a}});return h};
-BCV.addEventListener('pointermove',e=>{bhov=hit(e);BCV.style.cursor=bhov?'pointer':'';tipShow(bhov)});
-BCV.addEventListener('pointerdown',e=>{bhov=hit(e);if(bhov){bhov.rip=1;bhov.vx+=(rnd()-.5)*6;bhov.vy-=4}tipShow(bhov)});
-BCV.addEventListener('pointerleave',()=>{bptr=null;bhov=null;btip.hidden=true});
+bStep(dt,false);bDraw();requestAnimationFrame(bLoop)}
+function hitBubble(event){
+  const {left,top}=BCV.getBoundingClientRect();
+  const x=event.clientX-left,y=event.clientY-top;
+  let target=null,nearest=Infinity;
+  for(const bubble of bb){
+    if(!bubble.live||!bubble.want)continue;
+    const [cx,cy]=bubbleCenter(bubble);
+    const distance=Math.hypot(cx-x,cy-y);
+    if(bubble===bhov&&distance<=bubble.r*1.12)return bubble;
+    if(distance<=bubble.r&&distance<nearest){target=bubble;nearest=distance}
+  }
+  return target;
+}
+
+BCV.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='touch')selectBubble(hitBubble(event));
+});
+BCV.addEventListener('pointerdown',event=>{
+  const target=hitBubble(event);
+  selectBubble(event.pointerType==='touch'&&target===bhov?null:target);
+});
+BCV.addEventListener('pointerleave',event=>{
+  if(event.pointerType!=='touch')selectBubble(null);
+});
+BCV.addEventListener('pointercancel',()=>selectBubble(null));
+document.addEventListener('pointerdown',event=>{
+  if(event.target!==BCV)selectBubble(null);
+});
+BCV.addEventListener('blur',()=>selectBubble(null));
+BCV.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){selectBubble(null);return}
+  const direction=['ArrowRight','ArrowDown'].includes(event.key)?1:['ArrowLeft','ArrowUp'].includes(event.key)?-1:0;
+  if(!direction)return;
+  event.preventDefault();
+  const active=bb.filter(bubble=>bubble.live&&bubble.want);
+  if(!active.length)return;
+  const current=active.indexOf(bhov);
+  const index=current<0?(direction>0?0:active.length-1):(current+direction+active.length)%active.length;
+  selectBubble(active[index]);
+});
 new IntersectionObserver(([e])=>{bvis=e.isIntersecting;if(bvis&&!brun){brun=true;bl=0;requestAnimationFrame(bLoop)}},{threshold:.15}).observe(bw);
 document.fonts.ready.then(bBuild);let brz;addEventListener('resize',()=>{clearTimeout(brz);brz=setTimeout(bBuild,200)});

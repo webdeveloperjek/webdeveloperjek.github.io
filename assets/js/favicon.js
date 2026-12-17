@@ -1,5 +1,6 @@
 (() => {
   const icon = document.querySelector('#site-favicon');
+  const brand = document.documentElement;
   const steady = icon.href;
   const bolt = new URL('favicon-bolt.svg', steady).href;
   const glitch = new URL('favicon-glitch.svg', steady).href;
@@ -19,6 +20,7 @@
   function showFrame() {
     const frame = frames[currentFrame];
     icon.href = frame.href;
+    brand.dataset.jyFrame = frame.href === bolt ? 'bolt' : frame.href === glitch ? 'glitch' : 'steady';
     currentFrame = (currentFrame + 1) % frames.length;
     timer = setTimeout(showFrame, frame.duration);
   }
@@ -26,6 +28,7 @@
   function syncAnimation() {
     clearTimeout(timer);
     icon.href = steady;
+    brand.dataset.jyFrame = 'steady';
     currentFrame = 0;
     if (motion.matches || document.hidden) return;
 
