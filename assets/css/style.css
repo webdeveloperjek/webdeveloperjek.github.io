@@ -17,6 +17,77 @@ nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:40;displ
 :root[data-jy-frame="glitch"] { --jy-mark: url("../favicon-glitch.svg"); }
 .nav-mark { width: 32px; margin-right: .35rem; }
 .cube-mark { width: calc(var(--s) * .48); margin: auto; }
+
+/* First-tab logo intro */
+@media (prefers-reduced-motion: no-preference) {
+  [data-site-intro] .site-intro {
+    --intro-duration: 1160ms;
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, #142720 0%, var(--bg) 64%);
+    animation: site-intro-reveal var(--intro-duration) linear both;
+  }
+
+  .site-intro__logo {
+    position: relative;
+    width: clamp(84px, 18vw, 124px);
+    aspect-ratio: 1;
+    animation: site-intro-logo var(--intro-duration) ease-out both;
+  }
+
+  .site-intro__frame {
+    position: absolute;
+    inset: 0;
+    background: center / contain no-repeat;
+  }
+
+  .site-intro__frame--steady {
+    background-image: url("../favicon.svg?v=2");
+    animation: site-intro-steady var(--intro-duration) step-end both;
+  }
+
+  .site-intro__frame--glitch {
+    background-image: url("../favicon-glitch.svg");
+    animation: site-intro-glitch var(--intro-duration) step-end both;
+  }
+
+  .site-intro__frame--bolt {
+    background-image: url("../favicon-bolt.svg");
+    animation: site-intro-bolt var(--intro-duration) step-end both;
+  }
+}
+
+@keyframes site-intro-reveal {
+  0%, 74% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes site-intro-logo {
+  0% { opacity: 0; transform: scale(.88); }
+  18% { opacity: 1; transform: scale(1); }
+  38% { transform: scale(1.06); }
+  70%, 100% { transform: scale(1); }
+}
+
+@keyframes site-intro-steady {
+  0%, 62%, 100% { opacity: 1; }
+  20% { opacity: 0; }
+}
+
+@keyframes site-intro-glitch {
+  0%, 30%, 62%, 100% { opacity: 0; }
+  20%, 52% { opacity: 1; }
+}
+
+@keyframes site-intro-bolt {
+  0%, 52%, 100% { opacity: 0; }
+  30% { opacity: 1; }
+}
+
 nav a{text-decoration:none;color:var(--mute);padding:.4rem .8rem;border-radius:99px;font-size:.92rem;transition:.2s}nav a:hover{color:var(--ink);background:color-mix(in srgb,var(--acc) 18%,transparent)}
 nav a.hire{background:var(--g);color:var(--dk);font-weight:600}
 
