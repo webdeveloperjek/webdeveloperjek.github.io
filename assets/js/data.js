@@ -54,4 +54,4 @@ const BUBBLES=[['HTML',100,0,1],['CSS',90,0,1],['SASS',90,0,0],['LESS',90,0,0],[
 ['PHP',98,1,1],['WordPress',100,1,1],['Custom plugins',100,1,1],['Thrive Architect',99,1,0],['Elementor',85,1,1],['Divi',85,1,0],['Gravity Forms',99,1,1],['ACF Pro',99,1,0],['WP Rocket',99,1,0],['SearchWP',99,1,0],
 ['WooCommerce',100,2,1],['Request a Quote',100,2,1],['Variation swatches',100,2,0],['Hooks & filters',100,2,0],['PrintIQ',85,2,1],['Deconetwork',99,2,1],['Squarespace',99,2,1],
 ['Yoast SEO',99,3,1],['Schema',99,3,1],['llms.txt',99,3,1],['Google Merchant',99,3,1],['Core Web Vitals',99,3,1],['Semrush',99,3,1],['Programmatic SEO',99,3,0],['MS Clarity',99,3,0],['Lighthouse',99,3,0],
-['Mailchimp',100,4,1],['ActiveCampaign',100,4,1],['Vision6',100,4,0],['GoHighLevel',99,4,1],['DNS & SSL',99,4,1],['Cloud hosting',99,4,0],['Site migration',99,4,1]];
+['Mailchimp',100,4,1],['ActiveCampaign',100,4,1],['Vision6',100,4,0],['GoHighLevel',99,4,1],['Make.com automation',null,4,1],['DNS & SSL',99,4,1],['Cloud hosting',99,4,0],['Site migration',99,4,1]];

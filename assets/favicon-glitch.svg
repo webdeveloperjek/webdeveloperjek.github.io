@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <path id="initials" d="M23 16h7v23c0 6-3 9-9 9s-9-3-9-9v-4h7v4c0 2 1 3 2 3s2-1 2-3zm9 0h8l4 12 4-12h8l-9 20v12h-7V36z"/>
+    <clipPath id="upper"><path d="M0 0h64v26H0z"/></clipPath>
+    <clipPath id="middle"><path d="M0 28h64v8H0z"/></clipPath>
+    <clipPath id="lower"><path d="M0 38h64v26H0z"/></clipPath>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0a0d0c"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#3db88c" stroke-width="4"/>
+  <use href="#initials" x="3" fill="#2a9473"/>
+  <g clip-path="url(#upper)"><use href="#initials" x="-4" fill="#eef2ee"/></g>
+  <g clip-path="url(#middle)"><use href="#initials" x="4" fill="#78dbb3"/></g>
+  <g clip-path="url(#lower)"><use href="#initials" x="-2" fill="#eef2ee"/></g>
+  <path d="M8 28h11m28 8h9M10 47h6" fill="none" stroke="#3db88c" stroke-width="2" stroke-linecap="round"/>
+</svg>
