@@ -237,44 +237,61 @@ function drawNameBurst(progress, width, height) {
   gc.globalAlpha = 1;
 }
 
-function drawSkillConnections(launch, gather, originX, originY, nameX, nameY, scale, width) {
+function drawSkillConnections(launch, gather, originX, originY, nameX, nameY, scale, width, height) {
+  const aspect = Math.min(1, width / height);
+  const curl = RM ? 0 : ez(cl(gather / .17));
   fc.lineWidth = 1.25;
   chips.forEach((chip, i) => {
     const { element, x, y, w, h, category, side } = chip;
-    const delay = i / chips.length;
-    const arrival = cl((launch - delay * .34) / .66);
-    const depart = cl((gather - delay * .22) / .78);
+    const launchDelay = i / chips.length * .34;
+    // Interleave return times across the formation rather than sweeping by row.
+    const returnDelay = (i * 17 % chips.length) / chips.length * .31;
+    const arrival = cl((launch - launchDelay) / .66);
+    const depart = cl((gather - returnDelay) / (1 - returnDelay));
     const move = ez(arrival);
-    const collapse = ez(depart);
-    let px = curvePoint(originX, lerp(originX, x, .24), x, move);
-    let py = curvePoint(originY, lerp(originY, y, .76), y, move);
-
+    const collapse = depart * depart * (3 - 2 * depart);
+    const outward = 1 - collapse;
     const ax = nameX + (x - CX) / Math.max(1, width / 2) * NM.w * scale * .43;
     const ay = nameY + side * (NM.h * scale / 2 + 6);
-    const outward = 1 - collapse;
-    if (depart > 0) {
-      px = curvePoint(ax, lerp(ax, x, .25), x, outward);
-      py = curvePoint(ay, lerp(ay, y, .72), y, outward);
-    }
+    const targetX = curvePoint(originX, lerp(originX, x, .24), x, move);
+    const targetY = curvePoint(originY, lerp(originY, y, .76), y, move);
+    const dx = targetX - ax, dy = targetY - ay;
+    const bearing = Math.atan2(dy, dx / aspect);
+    const radius = Math.hypot(dx / aspect, dy);
+    const direction = (i + category + (side > 0 ? 1 : 0)) % 2 ? 1 : -1;
+    const turn = direction * (2.15 + i % 7 * .32);
 
-    const alpha = Math.min(1, arrival * 5) * cl((1 - depart) / .45);
-    const chipScale = chip.scale * lerp(.35, 1, move) * lerp(1, .25, collapse);
+    // Sample one path for the chip, the visible connector, and its light pulse.
+    const point = t => {
+      const angle = bearing + turn * (1 - t);
+      const distance = radius * t;
+      const curveX = curvePoint(ax, ax + dx * .25, targetX, t);
+      const curveY = curvePoint(ay, ay + dy * .72, targetY, t);
+      return [
+        lerp(curveX, ax + Math.cos(angle) * distance * aspect, curl),
+        lerp(curveY, ay + Math.sin(angle) * distance, curl)
+      ];
+    };
+    const [px, py] = point(outward);
+    const alpha = Math.min(1, arrival * 5) * cl((1 - depart) / .46);
+    const chipScale = chip.scale * lerp(.35, 1, move) * lerp(1, .22, collapse);
     element.style.opacity = alpha;
     element.style.transform = 'translate(' + (px - w / 2) + 'px,' + (py - h / 2) + 'px) scale(' + chipScale + ')';
-    if (alpha < .02 || side * (py - ay) < 4) return;
+    if (alpha < .02 || Math.hypot(px - ax, py - ay) < 4 || (!gather && side * (py - ay) < 4)) return;
 
-    const controlX = lerp(ax, depart > 0 ? x : px, .25 * outward);
-    const controlY = lerp(ay, depart > 0 ? y : py, .72 * outward);
-    fc.strokeStyle = hexA(CC[category], alpha * .35);
+    const samples = curl > 0 ? 16 : 8;
+    fc.strokeStyle = hexA(CC[category], alpha * lerp(.35, .54, curl));
     fc.beginPath();
     fc.moveTo(ax, ay);
-    fc.quadraticCurveTo(controlX, controlY, px, py);
+    for (let sample = 1; sample <= samples; sample++) {
+      fc.lineTo(...point(outward * sample / samples));
+    }
     fc.stroke();
 
-    const pulse = depart > 0 ? outward : move;
+    const pulse = gather > 0 ? outward * lerp(.70, .30, depart) : move;
     fc.fillStyle = hexA(CC[category], alpha * .9);
     fc.beginPath();
-    fc.arc(curvePoint(ax, controlX, px, pulse), curvePoint(ay, controlY, py, pulse), 2, 0, Math.PI * 2);
+    fc.arc(...point(pulse), 2, 0, Math.PI * 2);
     fc.fill();
   });
 }
@@ -319,7 +336,7 @@ steps.style.opacity = fo;
 rd.style.opacity = fo;
 lg.style.opacity = cl((ps - .65) / .07) * (1 - gather);
 cue.style.opacity = cl((ps - .91) / .03) * (1 - cl((ps - .98) / .02));
-drawSkillConnections(launch, gather, cx + S * .5, cy, nx, ny, scale, W);
+drawSkillConnections(launch, gather, cx + S * .5, cy, nx, ny, scale, W, H);
 drawNameBurst(burst, W, H);
 const st=pg>0?6:p<.04?0:p<.17?1:p<.30?2:p<.43?3:p<.60?4:5;
 if(st!==last){last=st;li.forEach((l,i)=>l.className=i<st?'d':i===st?'on':'');hint.textContent=HINT[st]}
